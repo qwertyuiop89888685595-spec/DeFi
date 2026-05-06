@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeFi Ledger</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070a0d;--bg1:#0c1118;--bg2:#111820;--bg3:#161e28;
+  --b:#1a2433;--b2:#243040;--b3:#2e3d50;
+  --t:#6a8090;--t2:#9ab0c0;--t3:#cde0f0;--t4:#eef6ff;
+  --green:#00e5a0;--gd:#00e5a018;--gb:#00e5a035;
+  --red:#ff4060;--rd:#ff406018;
+  --yellow:#ffb020;--yd:#ffb02018;
+  --blue:#3aacff;--bd:#3aacff18;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t);font-family:var(--mono);min-height:100vh;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--b) 1px,transparent 1px),linear-gradient(90deg,var(--b) 1px,transparent 1px);background-size:48px 48px;opacity:.2;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1500px;margin:0 auto;padding:0 20px 80px}
+
+/* HEADER */
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:20px 0 14px;border-bottom:1px solid var(--b);margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.logo{font-size:17px;font-weight:700;color:var(--t4);letter-spacing:.04em}
+.logo span{color:var(--green)}
+.hdr-sub{font-size:8px;color:#2a3a4a;letter-spacing:.08em;margin-top:3px}
+.hdr-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* SYNC STATUS BAR */
+.sync-bar{display:flex;align-items:center;gap:10px;padding:7px 14px;background:var(--bg1);border:1px solid var(--b);border-radius:8px;font-size:9px;margin-bottom:14px}
+.sync-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.sync-dot.ok{background:var(--green);box-shadow:0 0 6px var(--green)}
+.sync-dot.syncing{background:var(--yellow);box-shadow:0 0 6px var(--yellow);animation:blink 1s infinite}
+.sync-dot.err{background:var(--red)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.sync-txt{color:var(--t2);flex:1}
+.sync-last{color:#2a3a4a;margin-left:auto}
+
+/* PRICE BAR */
+.pbar{display:flex;border-bottom:1px solid var(--b);margin-bottom:14px;overflow-x:auto;background:var(--bg1)}
+.pi{display:flex;align-items:center;gap:8px;padding:8px 16px;border-right:1px solid var(--b);white-space:nowrap}
+.pi-sym{font-size:9px;font-weight:700;color:#3a5060;letter-spacing:.08em}
+.pi-price{font-size:12px;font-weight:600;color:var(--t3)}
+.pi-chg{font-size:9px;font-weight:600}
+.pi-chg.up{color:var(--green)}.pi-chg.dn{color:var(--red)}
+
+/* NAV */
+.nav{display:flex;border-bottom:1px solid var(--b);margin-bottom:18px}
+.nt{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:10px 16px;cursor:pointer;color:#2a3a4a;border:none;background:none;border-bottom:2px solid transparent;transition:all .15s}
+.nt:hover{color:var(--t)}.nt.on{color:var(--green);border-bottom-color:var(--green)}
+
+/* BUTTONS */
+.btn{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:7px 14px;border-radius:7px;border:1px solid var(--b2);background:var(--bg1);color:var(--t);cursor:pointer;transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{border-color:var(--b3);color:var(--t2)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-g{background:var(--gd);border-color:var(--gb);color:var(--green)}
+.btn-g:hover{background:var(--green);color:var(--bg)}
+.btn-y{background:var(--yd);border-color:#ffb02035;color:var(--yellow)}
+.btn-y:hover{background:var(--yellow);color:var(--bg)}
+.btn-r{background:var(--rd);border-color:#ff406030;color:var(--red)}
+.btn-b{background:var(--bd);border-color:#3aacff35;color:var(--blue)}
+.btn-sm{padding:5px 10px;font-size:8px}
+.btn-xs{padding:3px 7px;font-size:7px;letter-spacing:.06em}
+
+/* METRICS */
+.mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:18px}
+.met{background:var(--bg1);border:1px solid var(--b);border-radius:10px;padding:14px 16px;transition:border-color .15s;cursor:default}
+.met:hover{border-color:var(--b2)}
+.ml{font-size:8px;color:#2a3a4a;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+.mv{font-size:21px;font-weight:700;color:var(--t4);letter-spacing:-.02em;line-height:1;margin-bottom:3px}
+.mv.g{color:var(--green)}.mv.r{color:var(--red)}.mv.y{color:var(--yellow)}.mv.b{color:var(--blue)}
+.mn{font-size:9px;color:#2a3a4a}
+.mc{font-size:10px;font-weight:600}
+.mc.up{color:var(--green)}.mc.dn{color:var(--red)}
+
+/* SECTIONS */
+.sec{margin-bottom:18px}
+.sec-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.sec-ttl{font-size:8px;font-weight:700;color:#2a3a4a;letter-spacing:.15em;text-transform:uppercase}
+.sec-act{display:flex;gap:6px;flex-wrap:wrap}
+
+/* TABLE */
+.tbl-wrap{border:1px solid var(--b);border-radius:10px;overflow:hidden;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead tr{background:var(--bg1)}
+th{padding:8px 12px;text-align:left;font-size:8px;color:#2a3a4a;letter-spacing:.1em;text-transform:uppercase;font-weight:700;white-space:nowrap}
+td{padding:8px 12px;border-top:1px solid var(--b);white-space:nowrap;vertical-align:middle;color:var(--t)}
+tr:hover td{background:#0c1118}
+.tr-sep td{background:var(--bg2);color:#1a2a3a;font-size:8px;letter-spacing:.1em;padding:4px 12px}
+.tr-foot td{background:var(--bg1);font-weight:700;color:var(--t2);border-top:1px solid var(--b2)!important}
+.td-hi{color:var(--t3);font-weight:500}
+.td-g{color:var(--green)}.td-r{color:var(--red)}.td-y{color:var(--yellow)}.td-m{color:#2a3a4a}
+
+/* INLINE EDIT */
+.editable{cursor:pointer;border-bottom:1px dashed #2a3a4a;transition:border-color .15s;padding-bottom:1px}
+.editable:hover{border-color:var(--green);color:var(--t3)}
+.inline-input{background:var(--bg2);border:1px solid var(--green);border-radius:4px;padding:2px 6px;font-family:var(--mono);font-size:11px;color:var(--t3);outline:none;width:80px}
+
+/* BADGE */
+.badge{display:inline-block;font-size:8px;font-weight:700;letter-spacing:.05em;padding:2px 7px;border-radius:99px;text-transform:uppercase}
+.b-open{background:var(--gd);color:var(--green);border:1px solid var(--gb)}
+.b-closed{background:var(--rd);color:var(--red);border:1px solid #ff406030}
+.b-claim{background:var(--yd);color:var(--yellow);border:1px solid #ffb02030}
+.b-net{font-size:8px;padding:1px 6px;border-radius:4px;background:var(--bg2);color:#3a5060;border:1px solid var(--b)}
+
+/* POS CARDS */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:10px}
+.pc{background:var(--bg1);border:1px solid var(--b);border-radius:12px;padding:16px;transition:all .2s;position:relative;overflow:hidden}
+.pc:hover{border-color:var(--b2);transform:translateY(-1px)}
+.pc.pending{border-left:2px solid var(--yellow)}
+.pc-live{position:absolute;top:10px;right:10px;font-size:7px;font-weight:700;background:var(--gd);color:var(--green);border:1px solid var(--gb);padding:2px 6px;border-radius:99px;letter-spacing:.06em}
+.pc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.pc-name{font-size:12px;font-weight:700;color:var(--t4)}
+.pc-sub{font-size:8px;color:#2a3a4a;margin-top:3px}
+.pc-val{font-size:21px;font-weight:700;color:var(--t4);margin-bottom:10px;letter-spacing:-.02em}
+.pc-val .editable{font-size:21px;font-weight:700;color:var(--t4)}
+.pc-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.ps-l{font-size:8px;color:#2a3a4a;text-transform:uppercase;letter-spacing:.07em;margin-bottom:2px}
+.ps-v{font-size:11px;font-weight:500;color:var(--t)}
+.ps-v.g{color:var(--green)}.ps-v.y{color:var(--yellow)}.ps-v.r{color:var(--red)}
+.pc-pending{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--b);border-bottom:1px solid var(--b);margin-bottom:10px;font-size:10px}
+.pc-acts{display:flex;gap:5px}
+.pc-acts .btn{flex:1;justify-content:center;padding:6px 4px;font-size:8px}
+
+/* MODAL */
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
+.mbg.on{display:flex}
+.modal{background:var(--bg1);border:1px solid var(--b2);border-radius:16px;padding:26px;width:500px;max-width:100%;max-height:90vh;overflow-y:auto}
+.modal-ttl{font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--t4);margin-bottom:4px}
+.modal-sub{font-size:9px;color:#2a3a4a;margin-bottom:20px}
+.fg{margin-bottom:13px}
+.fl{font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#2a3a4a;display:block;margin-bottom:5px}
+.fi,.fs{width:100%;background:var(--bg2);border:1px solid var(--b);border-radius:8px;padding:9px 12px;font-family:var(--mono);font-size:11px;color:var(--t2);outline:none;transition:border-color .15s}
+.fi:focus,.fs:focus{border-color:var(--gb)}
+.fi::placeholder{color:#2a3a4a}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.warn-box{background:var(--rd);border:1px solid #ff406030;border-radius:8px;padding:10px 12px;font-size:9px;color:var(--red);margin:12px 0}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg1);border:1px solid var(--gb);border-radius:10px;padding:11px 16px;font-size:11px;color:var(--green);z-index:300;transform:translateY(80px);opacity:0;transition:all .3s;max-width:300px;line-height:1.5}
+.toast.on{transform:translateY(0);opacity:1}
+.toast.err{border-color:#ff406030;color:var(--red)}
+
+/* SPINNER */
+.spin{width:11px;height:11px;border:1.5px solid #2a3a4a;border-top-color:var(--green);border-radius:50%;animation:sp .6s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* PAGE */
+.page{display:none}.page.on{display:block}
+
+/* SHEETS QUEUE indicator */
+.q-badge{display:inline-flex;align-items:center;gap:4px;font-size:8px;padding:3px 8px;border-radius:99px;background:var(--yd);color:var(--yellow);border:1px solid #ffb02030}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div>
+    <div class="logo">⬡ <span>DeFi</span> Ledger</div>
+    <div class="hdr-sub">0x96b9 · 0x367A · 5XuLw · <span id="lastUpd">—</span></div>
+  </div>
+  <div class="hdr-r">
+    <span id="qBadge" style="display:none" class="q-badge"><div class="spin"></div> синхронизация...</span>
+    <button class="btn btn-b" onclick="syncAll()"><div class="spin" id="syncSpin" style="display:none"></div>⟳ Обновить</button>
+    <button class="btn btn-g" onclick="openModal('ev')">+ Событие</button>
+    <button class="btn" onclick="openModal('settings')">⚙</button>
+  </div>
+</div>
+
+<!-- SYNC STATUS -->
+<div class="sync-bar">
+  <div class="sync-dot" id="sdot"></div>
+  <span class="sync-txt" id="stxt">инициализация...</span>
+  <span class="sync-last" id="slast"></span>
+</div>
+
+<!-- PRICE BAR -->
+<div class="pbar" id="pbar">
+  <div class="pi"><div class="spin"></div><span style="font-size:9px;color:#2a3a4a;margin-left:8px">загрузка цен...</span></div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nt on" onclick="nav('dash',this)">Дашборд</button>
+  <button class="nt" onclick="nav('pos',this)">Позиции</button>
+  <button class="nt" onclick="nav('claims',this)">Клеймы</button>
+  <button class="nt" onclick="nav('capital',this)">Капитал</button>
+  <button class="nt" onclick="nav('gas',this)">Газ</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="p-dash" class="page on">
+  <div class="mets" id="mets"></div>
+  <div class="sec">
+    <div class="sec-hdr">
+      <div class="sec-ttl">📍 Открытые позиции</div>
+      <div class="sec-act">
+        <span style="font-size:8px;color:#2a3a4a;align-self:center">Кликни значение чтобы изменить</span>
+        <button class="btn btn-sm btn-g" onclick="openModal('pos')">+ Позиция</button>
+      </div>
+    </div>
+    <div class="pgrid" id="posCards"></div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr"><div class="sec-ttl">⚡ Последние события</div></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Дата</th><th>Тип</th><th>Протокол</th><th>Сеть</th><th>Пара</th><th>$ сумма</th></tr></thead>
+      <tbody id="recentTbl"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- POSITIONS -->
+<div id="p-pos" class="page">
+  <div class="sec">
+    <div class="sec-hdr">
+      <div class="sec-ttl">Все позиции</div>
+      <div class="sec-act">
+        <button class="btn btn-sm" id="pf-all" onclick="setPF('all',this)">Все</button>
+        <button class="btn btn-sm btn-g" id="pf-open" onclick="setPF('open',this)">Открытые</button>
+        <button class="btn btn-sm" id="pf-closed" onclick="setPF('closed',this)">Закрытые</button>
+        <button class="btn btn-sm btn-g" onclick="openModal('pos')">+ Позиция</button>
+      </div>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Протокол</th><th>Сеть</th><th>Пара</th><th>Статус</th><th>Открыта</th><th>Закрыта</th><th>Вход $</th><th>Баланс $</th><th>PnL</th><th>Pending</th><th>Кошелёк</th><th></th></tr></thead>
+      <tbody id="posTbl"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- CLAIMS -->
+<div id="p-claims" class="page">
+  <div class="mets" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+    <div class="met"><div class="ml">Всего клеймов</div><div class="mv g" id="c-total">$—</div><div class="mn">зафиксировано</div></div>
+    <div class="met"><div class="ml">Pending</div><div class="mv y" id="c-pend">$—</div><div class="mn">не заклеймлено</div></div>
+    <div class="met"><div class="ml">APR fees</div><div class="mv g" id="c-apr">—</div><div class="mn">% годовых / 5 мес.</div></div>
+    <div class="met"><div class="ml">Последний клейм</div><div class="mv" id="c-last">—</div></div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr">
+      <div class="sec-ttl">История LP Fees</div>
+      <button class="btn btn-g" onclick="openModal('claim')">+ Клейм</button>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Дата</th><th>Протокол</th><th>Сеть</th><th>Пара</th><th>$ сумма</th><th>Токены</th><th>Заметка</th><th></th></tr></thead>
+      <tbody id="claimsTbl"></tbody>
+      <tfoot><tr class="tr-foot"><td colspan="4" style="text-align:right;color:#2a3a4a;font-size:8px">ИТОГО</td><td class="td-g" id="claimsSum">$—</td><td colspan="3"></td></tr></tfoot>
+    </table></div>
+  </div>
+</div>
+
+<!-- CAPITAL -->
+<div id="p-capital" class="page">
+  <div class="mets" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:18px">
+    <div class="met"><div class="ml">Вложено (Bybit+HTX)</div><div class="mv" id="cap-inv">$—</div><div class="mn">по ценам ввода</div></div>
+    <div class="met"><div class="ml">Bybit</div><div class="mv b" id="cap-byb">$—</div></div>
+    <div class="met"><div class="ml">HTX</div><div class="mv b" id="cap-htx">$—</div></div>
+    <div class="met"><div class="ml">Портфель сейчас</div><div class="mv g" id="cap-now">$—</div></div>
+    <div class="met"><div class="ml">Net PnL</div><div class="mv" id="cap-pnl">$—</div><div class="mc" id="cap-pnlp"></div></div>
+    <div class="met"><div class="ml">LP Fees получено</div><div class="mv g" id="cap-fees">$—</div></div>
+  </div>
+  <div class="sec">
+    <div class="sec-hdr">
+      <div class="sec-ttl">Пополнения с бирж</div>
+      <button class="btn btn-g btn-sm" onclick="openModal('dep')">+ Пополнение</button>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Дата</th><th>Биржа</th><th>Токен</th><th>Кол-во</th><th>$ вход</th><th>Кошелёк</th></tr></thead>
+      <tbody id="depTbl"></tbody>
+      <tfoot><tr class="tr-foot"><td colspan="4" style="text-align:right;color:#2a3a4a;font-size:8px">ИТОГО</td><td id="depSum">$—</td><td></td></tr></tfoot>
+    </table></div>
+  </div>
+</div>
+
+<!-- GAS -->
+<div id="p-gas" class="page">
+  <div class="mets" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:18px">
+    <div class="met"><div class="ml">Итого газ</div><div class="mv" id="gTotal">$—</div></div>
+    <div class="met"><div class="ml">Base</div><div class="mv b" id="gBase">$—</div></div>
+    <div class="met"><div class="ml">Arbitrum</div><div class="mv b" id="gArb">$—</div></div>
+    <div class="met"><div class="ml">Solana</div><div class="mv g">~$0</div><div class="mn">&lt;$0.001/tx</div></div>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Период</th><th>Сеть</th><th>Кошелёк</th><th>Транзакций</th><th>ETH</th><th>USD</th></tr></thead>
+    <tbody id="gasTbl"></tbody>
+    <tfoot><tr class="tr-foot"><td colspan="4" style="text-align:right;color:#2a3a4a;font-size:8px">ИТОГО</td><td id="gEth">—</td><td id="gUsd">$—</td></tr></tfoot>
+  </table></div>
+</div>
+
+</div><!-- /wrap -->
+
+<!-- ══ MODALS ══ -->
+
+<!-- CLAIM -->
+<div class="mbg" id="m-claim"><div class="modal">
+  <div class="modal-ttl">💰 Добавить клейм</div>
+  <div class="modal-sub" id="claim-sub">LP fees · автосохранение в Google Sheets</div>
+  <input type="hidden" id="claim-pos-id">
+  <div class="frow">
+    <div class="fg"><label class="fl">Дата</label><input type="date" class="fi" id="cl-date"></div>
+    <div class="fg"><label class="fl">Сумма $</label><input type="number" class="fi" id="cl-usd" placeholder="0.00" step="0.01"></div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Протокол</label><select class="fs" id="cl-prot"><option>Aerodrome V3</option><option>Orca Whirlpool</option><option>Uniswap V3</option><option>Meteora DLMM</option><option>Supernova</option><option>Другой</option></select></div>
+    <div class="fg"><label class="fl">Сеть</label><select class="fs" id="cl-net"><option>Base</option><option>Solana</option><option>Ethereum</option><option>Arbitrum</option><option>BNB</option></select></div>
+  </div>
+  <div class="fg"><label class="fl">Пара</label><input class="fi" id="cl-pair" placeholder="WETH/cbBTC"></div>
+  <div class="fg"><label class="fl">Токены (необязательно)</label><input class="fi" id="cl-tok" placeholder="0.001 cbBTC + 0.1 WETH"></div>
+  <div class="fg"><label class="fl">Хэш / заметка</label><input class="fi" id="cl-note" placeholder="0x..."></div>
+  <div class="f-acts">
+    <button class="btn" onclick="closeModal('claim')">Отмена</button>
+    <button class="btn btn-g" onclick="saveClaim()"><div class="spin" id="claim-spin" style="display:none"></div>Сохранить ↗ Sheets</button>
+  </div>
+</div></div>
+
+<!-- EVENT -->
+<div class="mbg" id="m-ev"><div class="modal">
+  <div class="modal-ttl">+ Новое событие</div>
+  <div class="modal-sub">открытие · закрытие · доклад · ребаланс</div>
+  <div class="fg"><label class="fl">Тип</label><select class="fs" id="ev-type"><option value="open">Открытие позиции</option><option value="close">Закрытие позиции</option><option value="add">Доклад в позицию</option><option value="rebalance">Ребаланс</option><option value="claim">Клейм fees</option><option value="deposit">Пополнение с биржи</option></select></div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Дата</label><input type="date" class="fi" id="ev-date"></div>
+    <div class="fg"><label class="fl">Сеть</label><select class="fs" id="ev-net"><option>Base</option><option>Solana</option><option>Ethereum</option><option>Arbitrum</option><option>BNB</option></select></div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Протокол</label><input class="fi" id="ev-prot" placeholder="Aerodrome, Orca..."></div>
+    <div class="fg"><label class="fl">Пара / Токен</label><input class="fi" id="ev-pair" placeholder="WETH/cbBTC"></div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Сумма $</label><input type="number" class="fi" id="ev-usd" placeholder="0.00"></div>
+    <div class="fg"><label class="fl">Хэш / ID</label><input class="fi" id="ev-hash" placeholder="0x..."></div>
+  </div>
+  <div class="fg"><label class="fl">Заметка</label><input class="fi" id="ev-note" placeholder="состав, диапазон..."></div>
+  <div class="f-acts">
+    <button class="btn" onclick="closeModal('ev')">Отмена</button>
+    <button class="btn btn-g" onclick="saveEvent()"><div class="spin" id="ev-spin" style="display:none"></div>Сохранить ↗ Sheets</button>
+  </div>
+</div></div>
+
+<!-- POSITION -->
+<div class="mbg" id="m-pos"><div class="modal">
+  <div class="modal-ttl">+ Новая позиция</div>
+  <div class="modal-sub">LP позиция · сохраняется в реестр и Sheets</div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Протокол</label><input class="fi" id="pos-prot" placeholder="Aerodrome V3"></div>
+    <div class="fg"><label class="fl">Сеть</label><select class="fs" id="pos-net"><option>Base</option><option>Solana</option><option>Ethereum</option><option>Arbitrum</option><option>BNB</option></select></div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Пара</label><input class="fi" id="pos-pair" placeholder="WETH/cbBTC"></div>
+    <div class="fg"><label class="fl">Fee tier</label><input class="fi" id="pos-fee" placeholder="0.05%"></div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Дата открытия</label><input type="date" class="fi" id="pos-date"></div>
+    <div class="fg"><label class="fl">Сумма входа $</label><input type="number" class="fi" id="pos-entry" placeholder="0"></div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Кошелёк</label><select class="fs" id="pos-wallet"><option value="0x96b9">0x96b9 (основной)</option><option value="0x367A">0x367A (побочный)</option><option value="5XuLw">5XuLw (Solana)</option></select></div>
+    <div class="fg"><label class="fl">ID позиции</label><input class="fi" id="pos-id" placeholder="#61457600"></div>
+  </div>
+  <div class="fg"><label class="fl">Заметки</label><input class="fi" id="pos-note" placeholder="диапазон, состав..."></div>
+  <div class="f-acts">
+    <button class="btn" onclick="closeModal('pos')">Отмена</button>
+    <button class="btn btn-g" onclick="savePosition()"><div class="spin" id="pos-spin" style="display:none"></div>Сохранить ↗ Sheets</button>
+  </div>
+</div></div>
+
+<!-- DEPOSIT -->
+<div class="mbg" id="m-dep"><div class="modal">
+  <div class="modal-ttl">+ Пополнение с биржи</div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Дата</label><input type="date" class="fi" id="dep-date"></div>
+    <div class="fg"><label class="fl">Биржа</label><select class="fs" id="dep-exc"><option>Bybit</option><option>HTX</option><option>Другая</option></select></div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Токен</label><input class="fi" id="dep-tok" placeholder="ETH, USDC..."></div>
+    <div class="fg"><label class="fl">Количество</label><input type="number" class="fi" id="dep-amt" placeholder="0" step="any"></div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Сумма $ по курсу входа</label><input type="number" class="fi" id="dep-usd" placeholder="0.00"></div>
+    <div class="fg"><label class="fl">Кошелёк</label><select class="fs" id="dep-wall"><option value="0x96b9">0x96b9</option><option value="0x367A">0x367A</option><option value="5XuLw">5XuLw</option></select></div>
+  </div>
+  <div class="fg"><label class="fl">TX Hash</label><input class="fi" id="dep-hash" placeholder="0x..."></div>
+  <div class="f-acts">
+    <button class="btn" onclick="closeModal('dep')">Отмена</button>
+    <button class="btn btn-g" onclick="saveDeposit()"><div class="spin" id="dep-spin" style="display:none"></div>Сохранить ↗ Sheets</button>
+  </div>
+</div></div>
+
+<!-- EDIT POSITION -->
+<div class="mbg" id="m-edit-pos"><div class="modal">
+  <div class="modal-ttl">✎ Обновить позицию</div>
+  <div class="modal-sub" id="edit-pos-sub"></div>
+  <input type="hidden" id="edit-pos-id">
+  <div class="frow">
+    <div class="fg"><label class="fl">Текущий баланс $</label><input type="number" class="fi" id="ep-current" step="0.01"></div>
+    <div class="fg"><label class="fl">PnL $</label><input type="number" class="fi" id="ep-pnl" step="0.01"></div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Pending fees $</label><input type="number" class="fi" id="ep-pending" step="0.01"></div>
+    <div class="fg"><label class="fl">Сумма входа $</label><input type="number" class="fi" id="ep-entry" step="0.01"></div>
+  </div>
+  <div class="fg"><label class="fl">Заметки</label><input class="fi" id="ep-notes"></div>
+  <div class="f-acts">
+    <button class="btn" onclick="closeModal('edit-pos')">Отмена</button>
+    <button class="btn btn-g" onclick="saveEditPos()"><div class="spin" id="ep-spin" style="display:none"></div>Сохранить ↗ Sheets</button>
+  </div>
+</div></div>
+
+<!-- CLOSE POSITION -->
+<div class="mbg" id="m-close-pos"><div class="modal">
+  <div class="modal-ttl">✕ Закрыть позицию</div>
+  <div class="modal-sub" id="close-pos-sub"></div>
+  <input type="hidden" id="close-pos-id">
+  <input type="hidden" id="close-pos-entry">
+  <div class="frow">
+    <div class="fg"><label class="fl">Дата закрытия</label><input type="date" class="fi" id="cp-date"></div>
+    <div class="fg"><label class="fl">Финальная сумма $</label><input type="number" class="fi" id="cp-amount" step="0.01"></div>
+  </div>
+  <div class="fg"><label class="fl">Получено токенов</label><input class="fi" id="cp-tokens" placeholder="0.05 WBTC + 2.1 WETH"></div>
+  <div class="fg"><label class="fl">Заметка</label><input class="fi" id="cp-note" placeholder="хэш, причина..."></div>
+  <div class="warn-box">⚠ Позиция перейдёт в статус "закрыта" и исчезнет с дашборда</div>
+  <div class="f-acts">
+    <button class="btn" onclick="closeModal('close-pos')">Отмена</button>
+    <button class="btn btn-r" onclick="confirmClose()"><div class="spin" id="cp-spin" style="display:none"></div>Закрыть позицию</button>
+  </div>
+</div></div>
+
+<!-- SETTINGS -->
+<div class="mbg" id="m-settings"><div class="modal">
+  <div class="modal-ttl">⚙ Настройки</div>
+  <div class="modal-sub">API ключи · конфигурация</div>
+  <div class="fg"><label class="fl">Apps Script URL</label><input class="fi" id="set-gs" placeholder="https://script.google.com/macros/s/.../exec"></div>
+  <div class="fg"><label class="fl">Basescan API Key</label><input class="fi" id="set-bsc" value="M7A1H6BBZQIBSQ4H72DS3UBSQKCGJ5JQBF"></div>
+  <div class="fg"><label class="fl">The Graph API Key</label><input class="fi" id="set-graph" value="cc3ccf553cf6e961fd3320312d44d54b"></div>
+  <div class="fg"><label class="fl">Helius API Key (Solana)</label><input class="fi" id="set-helius" value="c099ceef-196f-416c-9781-1bbe5faf4bd5"></div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Вложено $ (база)</label><input type="number" class="fi" id="set-inv" value="89434"></div>
+    <div class="fg"><label class="fl">Портфель сейчас $</label><input type="number" class="fi" id="set-port" value="91990"></div>
+  </div>
+  <div class="f-acts">
+    <button class="btn" onclick="closeModal('settings')">Закрыть</button>
+    <button class="btn btn-g" onclick="saveSettings()">Сохранить</button>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════
+const GS_URL = 'https://script.google.com/macros/s/AKfycbyMZUH5zdPYo7PSZBcxY8J25LbjKfkZJURDbqciykEEl9wxhvfeuykHpnHfd6GKiweoqw/exec';
+
+let CFG = {
+  GS: GS_URL,
+  BSC: 'M7A1H6BBZQIBSQ4H72DS3UBSQKCGJ5JQBF',
+  GRAPH: 'cc3ccf553cf6e961fd3320312d44d54b',
+  HELIUS: 'c099ceef-196f-416c-9781-1bbe5faf4bd5',
+  INVESTED: 89434,
+  PORTFOLIO: 91990,
+};
+try { Object.assign(CFG, JSON.parse(localStorage.getItem('defi_cfg')||'{}')); } catch(e){}
+
+// ═══════════════════════════════════════
+// DATABASE
+// ═══════════════════════════════════════
+let DB = {
+  positions: [
+    // ── ОТКРЫТЫЕ ──
+    {id:'AERO_277476',protocol:'Aerodrome V3',network:'Base',pair:'WETH/cbBTC',fee:'0.0085%',status:'open',open:'2026-05-05',close:'',entry:15151,current:15151,pnl:0,wallet:'0x96b9',pending:0,notes:'#277476 · APR 27.3% · unstaked (тест стейка)'},
+    {id:'AERO_61457600',protocol:'Aerodrome V3',network:'Base',pair:'WETH/cbBTC',fee:'0.05%',status:'open',open:'2026-03-27',close:'',entry:29112,current:12491,pnl:-16621,wallet:'0x96b9',pending:0,notes:'#61457600 · вывели 4.1385 WETH ($9,778) 05.05'},
+    {id:'ORCA_CBBTCSOL',protocol:'Orca Whirlpool',network:'Solana',pair:'cbBTC/SOL',fee:'0.16%',status:'open',open:'2026-04-01',close:'',entry:2703,current:40316,pnl:1545,wallet:'5XuLw',pending:14.37,notes:'Range 603-900'},
+    {id:'SUPERNOVA_50436',protocol:'Supernova',network:'Base',pair:'WBTC/WETH',fee:'CL10',status:'open',open:'2026-03-20',close:'',entry:10171,current:10239,pnl:68,wallet:'0x367A',pending:0,notes:'#50436'},
+    {id:'SUPERNOVA_61423',protocol:'Supernova',network:'Base',pair:'WBTC/WETH',fee:'CL10',status:'open',open:'2026-03-22',close:'',entry:6,current:2711,pnl:2705,wallet:'0x367A',pending:0,notes:'#61423'},
+    {id:'AERO_211964',protocol:'Aerodrome V3',network:'Base',pair:'SOL/cbBTC',fee:'0.035%',status:'open',open:'2026-04-28',close:'',entry:2943,current:3081,pnl:138,wallet:'0x96b9',pending:0,notes:'#211964 · стейкнута · APR 13.11% · 0.01332 SOL fees за 7д'},
+    {id:'ALTURA',protocol:'Altura Vault',network:'Base',pair:'USD₮0',fee:'vault',status:'open',open:'2026-02-01',close:'',entry:2096,current:2096,pnl:0,wallet:'0x96b9',pending:0,notes:'Stablecoin'},
+    {id:'UNI_V4',protocol:'Uniswap V4',network:'Base',pair:'USDC/USDC',fee:'0.0013%',status:'open',open:'2026-04-28',close:'',entry:1943,current:1943,pnl:0,wallet:'0x96b9',pending:4.07,notes:'APR 14.41%'},
+    // ── ЗАКРЫТЫЕ ──
+    {id:'ORCA_WHETH',protocol:'Orca Whirlpool',network:'Solana',pair:'whETH/SOL',fee:'0.05%',status:'closed',open:'2026-03-01',close:'2026-04-09',entry:27345,current:0,pnl:0,wallet:'5XuLw',pending:0,notes:'Harvested $389'},
+    {id:'UNI_WBTC',protocol:'Uniswap V3',network:'Ethereum',pair:'WBTC/WETH',fee:'0.05%',status:'closed',open:'2026-01-16',close:'2026-04-28',entry:13243,current:0,pnl:0,wallet:'0x96b9',pending:0,notes:''},
+    {id:'GAMMA_BTCB',protocol:'Gamma',network:'BNB',pair:'BTCB/WBNB',fee:'',status:'closed',open:'2026-01-27',close:'2026-03-03',entry:0,current:11326,pnl:0,wallet:'0x96b9',pending:0,notes:''},
+    {id:'META_JUP',protocol:'Meteora DLMM',network:'Solana',pair:'JUP/SOL',fee:'0.15%',status:'closed',open:'2026-02-13',close:'2026-05-01',entry:933,current:0,pnl:177,wallet:'5XuLw',pending:0,notes:''},
+  ],
+  claims: [
+    {date:'2026-03-03',protocol:'Uniswap V3',network:'Ethereum',pair:'WBTC/WETH',usd:305.74,tokens:'',notes:'#5302556'},
+    {date:'2026-03-03',protocol:'Aerodrome V3',network:'Base',pair:'WETH/cbBTC',usd:51.58,tokens:'',notes:'#54373219'},
+    {date:'2026-03-03',protocol:'Meteora DLMM',network:'Solana',pair:'JUP/SOL',usd:13.26,tokens:'JUP+SOL',notes:''},
+    {date:'2026-03-15',protocol:'Aerodrome V3',network:'Base',pair:'WETH/cbBTC',usd:525.91,tokens:'',notes:'#54373219'},
+    {date:'2026-03-18',protocol:'Aerodrome V3',network:'Base',pair:'WETH/cbBTC',usd:35.70,tokens:'',notes:'#54373219'},
+    {date:'2026-03-20',protocol:'Aerodrome V3',network:'Base',pair:'WETH/cbBTC',usd:37.87,tokens:'',notes:'#54373219'},
+    {date:'2026-03-20',protocol:'Uniswap V3',network:'BNB',pair:'BTCB/BNB',usd:40.28,tokens:'',notes:'2 клейма'},
+    {date:'2026-03-23',protocol:'Meteora DLMM',network:'Solana',pair:'JUP/SOL',usd:13.26,tokens:'JUP+SOL',notes:''},
+    {date:'2026-03-27',protocol:'Orca Whirlpool',network:'Solana',pair:'whETH/SOL',usd:76.99,tokens:'WETH+cbBTC',notes:''},
+    {date:'2026-03-29',protocol:'Uniswap V3',network:'Ethereum',pair:'WBTC/WETH',usd:259.92,tokens:'',notes:'#5302556'},
+    {date:'2026-04-09',protocol:'Orca Whirlpool',network:'Solana',pair:'whETH/SOL',usd:389.45,tokens:'whETH+SOL',notes:'harvested'},
+    {date:'2026-04-29',protocol:'Orca Whirlpool',network:'Solana',pair:'cbBTC/SOL',usd:23.37,tokens:'SOL+cbBTC',notes:''},
+    // 05.05.2026 — клейм при частичном выводе из #61457600
+    {date:'2026-05-05',protocol:'Aerodrome V3',network:'Base',pair:'WETH/cbBTC',usd:531.70,tokens:'0.1104 WETH + 0.0033 cbBTC',notes:'#61457600 · клейм при выводе части ликвидности'},
+  ],
+  deposits: [
+    {date:'2025-12-25',exchange:'Bybit',token:'USDT',amount:1000,usd:1000,wallet:'0x96b9'},
+    {date:'2025-12-26',exchange:'Bybit',token:'ETH',amount:0.196,usd:667,wallet:'0x96b9'},
+    {date:'2025-12-30',exchange:'Bybit',token:'USDC',amount:2130,usd:2130,wallet:'0x96b9'},
+    {date:'2025-12-30',exchange:'Bybit',token:'ETH',amount:0.335,usd:1139,wallet:'0x96b9'},
+    {date:'2025-12-31',exchange:'Bybit',token:'USDC',amount:1556,usd:1556,wallet:'0x96b9'},
+    {date:'2026-01-24',exchange:'Bybit',token:'USDC',amount:699,usd:699,wallet:'0x96b9'},
+    {date:'2026-02-14',exchange:'Bybit',token:'USDC',amount:4999,usd:4999,wallet:'0x96b9'},
+    {date:'2026-02-15',exchange:'Bybit',token:'BNB',amount:1.028,usd:638,wallet:'0x96b9'},
+    {date:'2026-02-15',exchange:'Bybit',token:'ETH',amount:0.300,usd:810,wallet:'0x96b9'},
+    {date:'2026-02-17',exchange:'Bybit',token:'ETH',amount:2.204,usd:4347,wallet:'0x96b9'},
+    {date:'2026-02-17',exchange:'Bybit',token:'BNB',amount:8.058,usd:4996,wallet:'0x96b9'},
+    {date:'2026-02-18',exchange:'Bybit',token:'ETH',amount:2.528,usd:6826,wallet:'0x96b9'},
+    {date:'2026-02-19',exchange:'Bybit',token:'USDC',amount:499,usd:499,wallet:'0x96b9'},
+    {date:'2026-02-27',exchange:'Bybit',token:'ETH',amount:1.367,usd:3691,wallet:'0x96b9'},
+    {date:'2026-02-28',exchange:'Bybit',token:'ETH',amount:1.000,usd:2700,wallet:'0x96b9'},
+    {date:'2026-03-02',exchange:'Bybit',token:'USDT',amount:4301,usd:4301,wallet:'0x96b9'},
+    {date:'2026-03-02',exchange:'Bybit',token:'ETH',amount:1.275,usd:2678,wallet:'0x96b9'},
+    {date:'2026-03-07',exchange:'Bybit',token:'SOL',amount:70.75,usd:8571,wallet:'5XuLw'},
+    {date:'2026-03-23',exchange:'Bybit',token:'ETH',amount:2.353,usd:4941,wallet:'0x96b9'},
+    {date:'2026-04-29',exchange:'Bybit',token:'USDC',amount:4005,usd:4005,wallet:'0x96b9'},
+    {date:'2025-12-24',exchange:'HTX',token:'USDC',amount:297,usd:297,wallet:'0x367A'},
+    {date:'2025-12-29',exchange:'HTX',token:'ETH',amount:0.498,usd:1461,wallet:'0x96b9'},
+    {date:'2025-12-29',exchange:'HTX',token:'USDT',amount:2001,usd:2001,wallet:'0x96b9'},
+    {date:'2026-01-04',exchange:'HTX',token:'ETH',amount:0.876,usd:2749,wallet:'0x96b9'},
+    {date:'2026-01-08',exchange:'HTX',token:'USDT',amount:2002,usd:2002,wallet:'0x96b9'},
+    {date:'2026-01-25',exchange:'HTX',token:'USDC',amount:1317,usd:1317,wallet:'0x96b9'},
+    {date:'2026-01-26',exchange:'HTX',token:'USDT',amount:1000,usd:1000,wallet:'0x96b9'},
+    {date:'2026-01-27',exchange:'HTX',token:'MATIC',amount:3424,usd:399,wallet:'0x96b9'},
+    {date:'2026-01-28',exchange:'HTX',token:'USDT',amount:1000,usd:1000,wallet:'0x96b9'},
+    {date:'2026-02-03',exchange:'HTX',token:'ETH',amount:3.342,usd:7934,wallet:'0x96b9'},
+    {date:'2026-04-29',exchange:'HTX',token:'USDC',amount:4005,usd:4005,wallet:'0x96b9'},
+  ],
+  gas: [
+    {period:'2025-12',network:'Base',wallet:'0x96b9',txs:11,eth:0.000239,usd:0.81},
+    {period:'2026-01',network:'Base',wallet:'0x96b9',txs:69,eth:0.001433,usd:4.59},
+    {period:'2026-02',network:'Base',wallet:'0x96b9',txs:12,eth:0.000856,usd:2.31},
+    {period:'2026-03',network:'Base',wallet:'0x96b9',txs:3,eth:0.000065,usd:0.14},
+    {period:'2026-04',network:'Base',wallet:'0x96b9',txs:12,eth:0.005316,usd:9.57},
+    {period:'2026-03',network:'Base',wallet:'0x367A',txs:14,eth:0.001144,usd:2.40},
+    {period:'2026-04',network:'Base',wallet:'0x367A',txs:5,eth:0.000927,usd:1.67},
+    {period:'2026-02',network:'Arbitrum',wallet:'0x96b9',txs:85,eth:0.000455,usd:1.20},
+  ]
+};
+try { const d = localStorage.getItem('defi_db'); if(d) DB = {...DB, ...JSON.parse(d)}; } catch(e){}
+
+let posFilter = 'open';
+let prices = {};
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+window.addEventListener('DOMContentLoaded', async () => {
+  setToday();
+  set('set-gs', CFG.GS);
+  renderAll();
+  setSyncStatus('syncing', 'загрузка цен...');
+  await fetchPrices();
+  setSyncStatus('ok', 'подключено · данные актуальны');
+  set('lastUpd', 'обновлено ' + new Date().toLocaleTimeString('ru'));
+});
+
+function setToday() {
+  const t = new Date().toISOString().split('T')[0];
+  ['cl-date','ev-date','pos-date','dep-date','cp-date'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=t;});
+}
+
+// ═══════════════════════════════════════
+// PRICES — с fallback на alternative API
+// ═══════════════════════════════════════
+async function fetchPrices() {
+  // Пробуем CoinGecko
+  const apis = [
+    () => fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,binancecoin&vs_currencies=usd&include_24hr_change=true').then(r=>r.json()),
+    // Fallback — Coinpaprika
+    () => fetch('https://api.coinpaprika.com/v1/tickers/btc-bitcoin,eth-ethereum,sol-solana,bnb-binancecoin?quotes=USD').then(r=>r.json()),
+  ];
+
+  for (const api of apis) {
+    try {
+      const d = await api();
+      // CoinGecko format
+      if (d.bitcoin) {
+        prices = {BTC:d.bitcoin.usd, ETH:d.ethereum.usd, SOL:d.solana.usd, BNB:d.binancecoin.usd};
+        prices.cbBTC = prices.BTC; prices.WBTC = prices.BTC;
+        renderPriceBar([
+          {sym:'BTC',p:prices.BTC,c:d.bitcoin.usd_24h_change},
+          {sym:'ETH',p:prices.ETH,c:d.ethereum.usd_24h_change},
+          {sym:'SOL',p:prices.SOL,c:d.solana.usd_24h_change},
+          {sym:'BNB',p:prices.BNB,c:d.binancecoin.usd_24h_change},
+        ]);
+        toast('Цены обновлены ✓');
+        return;
+      }
+      // Coinpaprika format
+      if (Array.isArray(d) && d[0]?.quotes) {
+        const byId = {};
+        d.forEach(c => byId[c.id] = c.quotes.USD.price);
+        prices = {BTC:byId['btc-bitcoin']||0, ETH:byId['eth-ethereum']||0, SOL:byId['sol-solana']||0, BNB:byId['bnb-binancecoin']||0};
+        prices.cbBTC = prices.BTC; prices.WBTC = prices.BTC;
+        renderPriceBar([
+          {sym:'BTC',p:prices.BTC,c:d.find(x=>x.id==='btc-bitcoin')?.quotes.USD.percent_change_24h},
+          {sym:'ETH',p:prices.ETH,c:d.find(x=>x.id==='eth-ethereum')?.quotes.USD.percent_change_24h},
+          {sym:'SOL',p:prices.SOL,c:d.find(x=>x.id==='sol-solana')?.quotes.USD.percent_change_24h},
+          {sym:'BNB',p:prices.BNB,c:d.find(x=>x.id==='bnb-binancecoin')?.quotes.USD.percent_change_24h},
+        ]);
+        toast('Цены обновлены (Coinpaprika) ✓');
+        return;
+      }
+    } catch(e) { continue; }
+  }
+  // Совсем не загрузилось
+  document.getElementById('pbar').innerHTML = '<div class="pi"><span style="font-size:9px;color:#3a5060">Цены недоступны — открой файл локально для работы API</span></div>';
+}
+
+function renderPriceBar(items) {
+  document.getElementById('pbar').innerHTML = items.map(i=>`
+    <div class="pi">
+      <span class="pi-sym">${i.sym}</span>
+      <span class="pi-price">${fmtPrice(i.p)}</span>
+      <span class="pi-chg ${(i.c||0)>=0?'up':'dn'}">${(i.c||0)>=0?'+':''}${(i.c||0).toFixed(2)}%</span>
+    </div>
+  `).join('') + `<div style="margin-left:auto;padding:8px 14px;font-size:8px;color:#2a3a4a">${new Date().toLocaleTimeString('ru')}</div>`;
+}
+
+// ═══════════════════════════════════════
+// GOOGLE SHEETS SYNC
+// ═══════════════════════════════════════
+async function sheetsPost(action, payload) {
+  setBadge(true);
+  try {
+    const body = JSON.stringify({action, ...payload});
+    // Apps Script не поддерживает CORS POST напрямую — используем no-cors
+    // Данные уходят, ответ не читаем (это нормально для логирования)
+    await fetch(CFG.GS, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type': 'application/json'},
+      body
+    });
+    setSyncStatus('ok', 'синхронизировано с Google Sheets');
+    set('lastUpd', 'обновлено ' + new Date().toLocaleTimeString('ru'));
+    return true;
+  } catch(e) {
+    setSyncStatus('err', 'ошибка синхронизации: ' + e.message);
+    return false;
+  } finally {
+    setBadge(false);
+  }
+}
+
+// ═══════════════════════════════════════
+// SYNC ALL
+// ═══════════════════════════════════════
+async function syncAll() {
+  const spin = document.getElementById('syncSpin');
+  spin.style.display = 'inline-block';
+  setSyncStatus('syncing', 'синхронизация...');
+  await fetchPrices();
+  renderAll();
+  spin.style.display = 'none';
+  setSyncStatus('ok', 'синхронизировано');
+  toast('Обновлено ✓');
+}
+
+// ═══════════════════════════════════════
+// RENDER ALL
+// ═══════════════════════════════════════
+function renderAll() {
+  renderMetrics();
+  renderPosCards();
+  renderRecentEvents();
+  renderPosTable();
+  renderClaimsTable();
+  renderDepositsTable();
+  renderGasTable();
+}
+
+function renderMetrics() {
+  const claims = DB.claims.reduce((s,c)=>s+c.usd,0);
+  const gas = DB.gas.reduce((s,g)=>s+g.usd,0);
+  const openPos = DB.positions.filter(p=>p.status==='open').length;
+  const pending = DB.positions.filter(p=>p.status==='open').reduce((s,p)=>s+p.pending,0);
+  const portfolio = CFG.PORTFOLIO;
+  const invested = CFG.INVESTED;
+  const pnl = portfolio - invested;
+  const pnlPct = (pnl/invested*100).toFixed(1);
+  const apr = (claims/invested/(5/12)*100).toFixed(1);
+
+  document.getElementById('mets').innerHTML = `
+    <div class="met"><div class="ml">Портфель</div><div class="mv b">$${fmt(portfolio)}</div><div class="mn">все кошельки</div></div>
+    <div class="met"><div class="ml">Вложено</div><div class="mv">$${fmt(invested)}</div><div class="mn">Bybit + HTX</div></div>
+    <div class="met"><div class="ml">PnL</div><div class="mv ${pnl>=0?'g':'r'}">${pnl>=0?'+':'-'}$${fmt(Math.abs(pnl))}</div><div class="mc ${pnl>=0?'up':'dn'}">${pnl>=0?'+':''}${pnlPct}%</div></div>
+    <div class="met"><div class="ml">LP Fees</div><div class="mv g">$${fmt(claims)}</div><div class="mn">зафиксировано</div></div>
+    <div class="met"><div class="ml">Pending</div><div class="mv y">$${pending.toFixed(0)}</div><div class="mn">не заклеймлено</div></div>
+    <div class="met"><div class="ml">APR fees</div><div class="mv g">${apr}%</div><div class="mn">за 5 мес.</div></div>
+    <div class="met"><div class="ml">Газ EVM</div><div class="mv">$${gas.toFixed(0)}</div><div class="mn">Base+Arb+ETH</div></div>
+    <div class="met"><div class="ml">Позиций</div><div class="mv">${openPos}</div><div class="mn">открыто</div></div>
+  `;
+
+  // Claims page
+  set('c-total','$'+fmt(claims));
+  set('c-pend','$'+pending.toFixed(2));
+  set('c-apr',apr+'%');
+  const lastC = DB.claims.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+  set('c-last', lastC ? lastC.date : '—');
+
+  // Capital page
+  const byb = DB.deposits.filter(d=>d.exchange==='Bybit').reduce((s,d)=>s+d.usd,0);
+  const htx = DB.deposits.filter(d=>d.exchange==='HTX').reduce((s,d)=>s+d.usd,0);
+  set('cap-inv','$'+fmt(byb+htx));
+  set('cap-byb','$'+fmt(byb));
+  set('cap-htx','$'+fmt(htx));
+  set('cap-now','$'+fmt(portfolio));
+  set('cap-fees','$'+fmt(claims));
+  const pnlEl = document.getElementById('cap-pnl');
+  if(pnlEl){pnlEl.textContent=(pnl>=0?'+':'-')+'$'+fmt(Math.abs(pnl));pnlEl.className='mv '+(pnl>=0?'g':'r');}
+  set('cap-pnlp',(pnl>=0?'+':'')+pnlPct+'%');
+
+  // Gas page
+  set('gTotal','$'+gas.toFixed(2));
+  set('gBase','$'+DB.gas.filter(g=>g.network==='Base').reduce((s,g)=>s+g.usd,0).toFixed(2));
+  set('gArb','$'+DB.gas.filter(g=>g.network==='Arbitrum').reduce((s,g)=>s+g.usd,0).toFixed(2));
+}
+
+// ═══════════════════════════════════════
+// POSITION CARDS — с inline edit и кнопками
+// ═══════════════════════════════════════
+function renderPosCards() {
+  const open = DB.positions.filter(p=>p.status==='open');
+  document.getElementById('posCards').innerHTML = open.map(p=>`
+    <div class="pc ${p.pending>0?'pending':''}">
+      <div class="pc-top">
+        <div>
+          <div class="pc-name">${p.protocol}</div>
+          <div class="pc-sub">${p.network} · ${p.pair} · ${p.fee} · ${p.wallet}</div>
+        </div>
+        <span class="badge b-open">открыта</span>
+      </div>
+      <div class="pc-val">
+        $<span class="editable" onclick="inlineEdit(this,'${p.id}','current')" title="Кликни чтобы изменить">${fmt(p.current)}</span>
+      </div>
+      <div class="pc-grid">
+        <div>
+          <div class="ps-l">PnL</div>
+          <div class="ps-v ${p.pnl>=0?'g':'r'} editable" onclick="inlineEdit(this,'${p.id}','pnl')" title="Кликни">${p.pnl>=0?'+':'-'}$${fmt(Math.abs(p.pnl))}</div>
+        </div>
+        <div>
+          <div class="ps-l">Вход $</div>
+          <div class="ps-v">${fmt(p.entry)}</div>
+        </div>
+        <div>
+          <div class="ps-l">Открыта</div>
+          <div class="ps-v">${p.open}</div>
+        </div>
+        <div>
+          <div class="ps-l">Заметки</div>
+          <div class="ps-v td-m">${p.notes||'—'}</div>
+        </div>
+      </div>
+      ${p.pending>0?`
+      <div class="pc-pending">
+        <span style="color:#2a3a4a">Pending fees</span>
+        <span class="td-y editable" onclick="inlineEdit(this,'${p.id}','pending')" title="Кликни чтобы изменить"><b>$${p.pending.toFixed(2)}</b></span>
+      </div>`:''}
+      <div class="pc-acts">
+        <button class="btn btn-y" onclick="openClaimFromCard('${p.id}')">💰 Клейм</button>
+        <button class="btn" onclick="openEditPos('${p.id}')">✎ Обновить</button>
+        <button class="btn btn-r" onclick="openClosePos('${p.id}')">✕ Закрыть</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// INLINE EDIT — кликаешь на значение, вводишь новое
+function inlineEdit(el, posId, field) {
+  const p = DB.positions.find(x=>x.id===posId);
+  if(!p) return;
+  const old = el.textContent.replace(/[+\-$,]/g,'').trim();
+  const input = document.createElement('input');
+  input.className = 'inline-input';
+  input.type = 'number';
+  input.value = parseFloat(p[field])||0;
+  input.step = '0.01';
+  el.replaceWith(input);
+  input.focus();
+  input.select();
+
+  const save = async () => {
+    const val = parseFloat(input.value)||0;
+    p[field] = val;
+    saveDB();
+    renderPosCards();
+    renderMetrics();
+    // Синкаем в Sheets
+    await sheetsPost('update_position', {id: posId, fields: {[field]: val}});
+    toast(`${field} обновлено → $${fmt(val)}`);
+  };
+  input.addEventListener('blur', save);
+  input.addEventListener('keydown', e => {
+    if(e.key==='Enter') save();
+    if(e.key==='Escape') { input.value = old; save(); }
+  });
+}
+
+// ═══════════════════════════════════════
+// POSITION ACTIONS
+// ═══════════════════════════════════════
+function openEditPos(id) {
+  const p = DB.positions.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('edit-pos-id').value = id;
+  document.getElementById('edit-pos-sub').textContent = p.protocol + ' · ' + p.pair;
+  document.getElementById('ep-current').value = p.current;
+  document.getElementById('ep-pnl').value = p.pnl;
+  document.getElementById('ep-pending').value = p.pending;
+  document.getElementById('ep-entry').value = p.entry;
+  document.getElementById('ep-notes').value = p.notes;
+  openModal('edit-pos');
+}
+
+async function saveEditPos() {
+  const id = document.getElementById('edit-pos-id').value;
+  const p = DB.positions.find(x=>x.id===id);
+  if(!p) return;
+  setSpin('ep-spin', true);
+  const fields = {
+    current: parseFloat(v('ep-current')||p.current),
+    pnl: parseFloat(v('ep-pnl')||p.pnl),
+    pending: parseFloat(v('ep-pending')||p.pending),
+    entry: parseFloat(v('ep-entry')||p.entry),
+    notes: v('ep-notes')||p.notes,
+  };
+  Object.assign(p, fields);
+  saveDB(); renderAll();
+  await sheetsPost('update_position', {id, fields});
+  setSpin('ep-spin', false);
+  closeModal('edit-pos');
+  toast(`${p.protocol} · ${p.pair} обновлена ✓`);
+}
+
+function openClosePos(id) {
+  const p = DB.positions.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('close-pos-id').value = id;
+  document.getElementById('close-pos-entry').value = p.entry;
+  document.getElementById('close-pos-sub').textContent = p.protocol + ' · ' + p.pair + ' (баланс $' + fmt(p.current) + ')';
+  document.getElementById('cp-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('cp-amount').value = p.current;
+  openModal('close-pos');
+}
+
+async function confirmClose() {
+  const id = document.getElementById('close-pos-id').value;
+  const p = DB.positions.find(x=>x.id===id);
+  if(!p) return;
+  setSpin('cp-spin', true);
+  const amount = parseFloat(v('cp-amount')||p.current);
+  const entry = parseFloat(document.getElementById('close-pos-entry').value||p.entry);
+  const pnl = amount - entry;
+  const closeData = {date: v('cp-date'), amount, pnl, tokens: v('cp-tokens'), note: v('cp-note')};
+  p.status = 'closed';
+  p.close = closeData.date;
+  p.current = amount;
+  p.pnl = pnl;
+  p.pending = 0;
+  p.notes += ' | ' + (closeData.tokens||'') + ' ' + (closeData.note||'');
+  saveDB(); renderAll();
+  await sheetsPost('close_position', {id, closeData});
+  setSpin('cp-spin', false);
+  closeModal('close-pos');
+  toast(`${p.pair} закрыта. PnL: ${pnl>=0?'+':'-'}$${fmt(Math.abs(pnl))}`, pnl<0);
+}
+
+function openClaimFromCard(id) {
+  const p = DB.positions.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('claim-pos-id').value = id;
+  document.getElementById('claim-sub').textContent = p.protocol + ' · ' + p.pair + (p.pending>0?' · pending: $'+p.pending.toFixed(2):'');
+  document.getElementById('cl-prot').value = p.protocol.includes('Aerodrome')?'Aerodrome V3':p.protocol.includes('Orca')?'Orca Whirlpool':p.protocol.includes('Uniswap')?'Uniswap V3':p.protocol.includes('Meteora')?'Meteora DLMM':'Другой';
+  document.getElementById('cl-net').value = p.network==='Solana'?'Solana':'Base';
+  document.getElementById('cl-pair').value = p.pair;
+  if(p.pending>0) document.getElementById('cl-usd').value = p.pending.toFixed(2);
+  document.getElementById('cl-date').value = new Date().toISOString().split('T')[0];
+  openModal('claim');
+}
+
+// ═══════════════════════════════════════
+// SAVE ACTIONS
+// ═══════════════════════════════════════
+async function saveClaim() {
+  const usd = parseFloat(v('cl-usd')||0);
+  const pair = v('cl-pair');
+  if(!pair || !usd) { toast('Заполни пару и сумму', true); return; }
+  setSpin('claim-spin', true);
+  const claim = {date:v('cl-date'), protocol:v('cl-prot'), network:v('cl-net'), pair, usd, tokens:v('cl-tok'), notes:v('cl-note')};
+  DB.claims.push(claim);
+  DB.claims.sort((a,b)=>a.date.localeCompare(b.date));
+  // Если это клейм с позиции — обнуляем pending
+  const posId = document.getElementById('claim-pos-id').value;
+  if(posId) {
+    const p = DB.positions.find(x=>x.id===posId);
+    if(p) { p.pending = 0; }
+    document.getElementById('claim-pos-id').value = '';
+  }
+  saveDB();
+  await sheetsPost('append_claim', {row: claim});
+  setSpin('claim-spin', false);
+  renderAll();
+  closeModal('claim');
+  toast(`Клейм +$${usd} сохранён в Sheets ✓`);
+}
+
+async function saveEvent() {
+  const type = v('ev-type');
+  const usd = parseFloat(v('ev-usd')||0);
+  setSpin('ev-spin', true);
+  const row = {date:v('ev-date'), type, protocol:v('ev-prot'), network:v('ev-net'), pair:v('ev-pair'), usd, hash:v('ev-hash'), notes:v('ev-note')};
+  if(type==='claim') {
+    DB.claims.push({date:row.date, protocol:row.protocol, network:row.network, pair:row.pair, usd:row.usd, tokens:'', notes:row.hash||row.notes});
+    DB.claims.sort((a,b)=>a.date.localeCompare(b.date));
+  }
+  saveDB();
+  await sheetsPost('append_event', {row});
+  setSpin('ev-spin', false);
+  renderAll();
+  closeModal('ev');
+  toast(`Событие "${type}" → Sheets ✓`);
+}
+
+async function savePosition() {
+  const prot = v('pos-prot'), pair = v('pos-pair');
+  if(!prot||!pair) { toast('Заполни протокол и пару', true); return; }
+  setSpin('pos-spin', true);
+  const entry = parseFloat(v('pos-entry')||0);
+  const p = {id:'POS_'+Date.now(), protocol:prot, network:v('pos-net'), pair, fee:v('pos-fee'), status:'open', open:v('pos-date'), close:'', entry, current:entry, pnl:0, wallet:v('pos-wallet'), pending:0, notes:v('pos-id')||v('pos-note')};
+  DB.positions.push(p);
+  saveDB();
+  await sheetsPost('append_position', {row: {...p, open_date:p.open, entry_usd:p.entry, current_usd:p.current}});
+  setSpin('pos-spin', false);
+  renderAll();
+  closeModal('pos');
+  toast(`Позиция ${pair} добавлена → Sheets ✓`);
+}
+
+async function saveDeposit() {
+  const usd = parseFloat(v('dep-usd')||0);
+  const tok = v('dep-tok');
+  if(!tok||!usd) { toast('Заполни токен и сумму', true); return; }
+  setSpin('dep-spin', true);
+  const dep = {date:v('dep-date'), exchange:v('dep-exc'), token:tok, amount:parseFloat(v('dep-amt')||0), usd, wallet:v('dep-wall'), tx_hash:v('dep-hash')};
+  DB.deposits.push(dep);
+  saveDB();
+  await sheetsPost('append_deposit', {row: dep});
+  setSpin('dep-spin', false);
+  renderAll();
+  closeModal('dep');
+  toast(`Пополнение $${usd} ${tok} → Sheets ✓`);
+}
+
+// ═══════════════════════════════════════
+// TABLE RENDERS
+// ═══════════════════════════════════════
+function renderRecentEvents() {
+  const evs = [
+    {date:'2026-04-29',type:'claim',prot:'Orca',net:'Solana',pair:'cbBTC/SOL',usd:23.37},
+    {date:'2026-04-28',type:'open',prot:'Uniswap V4',net:'Base',pair:'USDC/USDC',usd:1943},
+    {date:'2026-04-28',type:'open',prot:'Aerodrome V3',net:'Base',pair:'SOL/cbBTC',usd:2943},
+    {date:'2026-04-09',type:'close',prot:'Orca',net:'Solana',pair:'whETH/SOL',usd:0},
+    {date:'2026-03-29',type:'claim',prot:'Uniswap V3',net:'Ethereum',pair:'WBTC/WETH',usd:259.92},
+  ];
+  // Добавляем свежие клеймы из DB
+  const freshClaims = DB.claims.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+  const combined = [...freshClaims.map(c=>({date:c.date,type:'claim',prot:c.protocol,net:c.network,pair:c.pair,usd:c.usd})), ...evs].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+  document.getElementById('recentTbl').innerHTML = combined.map(e=>`
+    <tr>
+      <td class="td-m">${e.date}</td>
+      <td><span class="badge ${e.type==='claim'?'b-claim':e.type==='open'?'b-open':'b-closed'}">${e.type==='claim'?'клейм':e.type==='open'?'открытие':'закрытие'}</span></td>
+      <td class="td-hi">${e.prot||e.protocol}</td>
+      <td><span class="b-net">${e.net||e.network}</span></td>
+      <td>${e.pair}</td>
+      <td class="${e.type==='claim'?'td-g':'td-hi'}">${e.usd?`${e.type==='claim'?'+':''}$${fmt(e.usd)}`:'—'}</td>
+    </tr>
+  `).join('');
+}
+
+function renderPosTable() {
+  const data = posFilter==='all'?DB.positions:DB.positions.filter(p=>p.status===posFilter);
+  document.getElementById('posTbl').innerHTML = data.map(p=>`
+    <tr>
+      <td class="td-hi">${p.protocol}</td>
+      <td><span class="b-net">${p.network}</span></td>
+      <td>${p.pair} <span class="td-m">${p.fee}</span></td>
+      <td><span class="badge ${p.status==='open'?'b-open':'b-closed'}">${p.status==='open'?'открыта':'закрыта'}</span></td>
+      <td class="td-m">${p.open}</td>
+      <td class="td-m">${p.close||'—'}</td>
+      <td>${p.entry?'$'+fmt(p.entry):'—'}</td>
+      <td class="td-hi editable" onclick="if(this.closest('tr').querySelector('.badge.b-open'))inlineEditTd(this,'${p.id}','current')" title="Кликни чтобы изменить">${p.current?'$'+fmt(p.current):'—'}</td>
+      <td class="${p.pnl>=0?'td-g':'td-r'}">${p.pnl!==0?(p.pnl>=0?'+':'-')+'$'+fmt(Math.abs(p.pnl)):'—'}</td>
+      <td class="${p.pending>0?'td-y editable':'td-m'}" onclick="if(${p.pending>0})inlineEditTd(this,'${p.id}','pending')">${p.pending>0?'$'+p.pending.toFixed(2):'—'}</td>
+      <td class="td-m">${p.wallet}</td>
+      <td>${p.status==='open'?`<button class="btn btn-xs btn-y" onclick="openClaimFromCard('${p.id}')">Клейм</button>`:'<span class="td-m">—</span>'}</td>
+    </tr>
+  `).join('');
+}
+
+function inlineEditTd(td, posId, field) {
+  const p = DB.positions.find(x=>x.id===posId);
+  if(!p) return;
+  const input = document.createElement('input');
+  input.className = 'inline-input';
+  input.type = 'number';
+  input.value = parseFloat(p[field])||0;
+  input.step = '0.01';
+  td.innerHTML = '';
+  td.appendChild(input);
+  input.focus();
+  input.select();
+  const save = async () => {
+    const val = parseFloat(input.value)||0;
+    p[field] = val;
+    saveDB(); renderPosTable(); renderMetrics();
+    await sheetsPost('update_position', {id: posId, fields: {[field]: val}});
+    toast(`${field} → $${fmt(val)} ✓`);
+  };
+  input.addEventListener('blur', save);
+  input.addEventListener('keydown', e=>{if(e.key==='Enter')save();});
+}
+
+function renderClaimsTable() {
+  const total = DB.claims.reduce((s,c)=>s+c.usd,0);
+  document.getElementById('claimsTbl').innerHTML = DB.claims.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(c=>`
+    <tr>
+      <td class="td-m">${c.date}</td>
+      <td class="td-hi">${c.protocol}</td>
+      <td><span class="b-net">${c.network}</span></td>
+      <td>${c.pair}</td>
+      <td class="td-g">+$${c.usd.toFixed(2)}</td>
+      <td class="td-m">${c.tokens||'—'}</td>
+      <td class="td-m">${c.notes||'—'}</td>
+      <td></td>
+    </tr>
+  `).join('');
+  set('claimsSum','$'+total.toFixed(2));
+}
+
+function renderDepositsTable() {
+  let total=0;
+  const byExc = {};
+  DB.deposits.forEach(d=>{byExc[d.exchange]=byExc[d.exchange]||[];byExc[d.exchange].push(d);total+=d.usd;});
+  let html='';
+  for(const [exc,items] of Object.entries(byExc)){
+    html+=`<tr class="tr-sep"><td colspan="6">— ${exc} —</td></tr>`;
+    items.sort((a,b)=>b.date.localeCompare(a.date)).forEach(d=>{
+      html+=`<tr><td class="td-m">${d.date}</td><td class="td-hi">${d.exchange}</td><td>${d.token}</td><td>${d.amount}</td><td class="td-hi">$${fmt(d.usd)}</td><td class="td-m">${d.wallet}</td></tr>`;
+    });
+  }
+  document.getElementById('depTbl').innerHTML = html;
+  set('depSum','$'+fmt(total));
+}
+
+function renderGasTable() {
+  let totalEth=0, totalUsd=0;
+  document.getElementById('gasTbl').innerHTML = DB.gas.map(g=>{
+    totalEth+=g.eth; totalUsd+=g.usd;
+    return `<tr><td class="td-m">${g.period}</td><td><span class="b-net">${g.network}</span></td><td class="td-m">${g.wallet}</td><td>${g.txs}</td><td class="td-hi">${g.eth.toFixed(6)}</td><td>$${g.usd.toFixed(2)}</td></tr>`;
+  }).join('');
+  set('gEth',totalEth.toFixed(6)+' ETH');
+  set('gUsd','$'+totalUsd.toFixed(2));
+}
+
+// ═══════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════
+function saveSettings() {
+  CFG.GS = v('set-gs') || CFG.GS;
+  CFG.BSC = v('set-bsc');
+  CFG.GRAPH = v('set-graph');
+  CFG.HELIUS = v('set-helius');
+  CFG.INVESTED = parseFloat(v('set-inv')||CFG.INVESTED);
+  CFG.PORTFOLIO = parseFloat(v('set-port')||CFG.PORTFOLIO);
+  localStorage.setItem('defi_cfg', JSON.stringify(CFG));
+  renderAll();
+  closeModal('settings');
+  toast('Настройки сохранены ✓');
+}
+
+// ═══════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════
+function saveDB() { try{localStorage.setItem('defi_db',JSON.stringify(DB));}catch(e){} }
+function v(id){ return document.getElementById(id)?.value||''; }
+function set(id,val){ const e=document.getElementById(id);if(e)e.textContent=val; }
+function fmt(n){ return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+function fmtPrice(n){ return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+
+function setSyncStatus(state, txt) {
+  const dot = document.getElementById('sdot');
+  const stxt = document.getElementById('stxt');
+  if(dot){ dot.className='sync-dot '+state; }
+  if(stxt){ stxt.textContent=txt; }
+  if(state==='ok') set('slast','обновлено '+new Date().toLocaleTimeString('ru'));
+}
+
+function setBadge(on) {
+  document.getElementById('qBadge').style.display = on ? 'inline-flex' : 'none';
+}
+
+function setSpin(id, on) {
+  const el = document.getElementById(id);
+  if(el) el.style.display = on ? 'inline-block' : 'none';
+}
+
+function nav(page, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nt').forEach(b=>b.classList.remove('on'));
+  document.getElementById('p-'+page)?.classList.add('on');
+  btn.classList.add('on');
+}
+
+function setPF(f, btn) {
+  posFilter=f;
+  document.querySelectorAll('#pf-all,#pf-open,#pf-closed').forEach(b=>{b.className='btn btn-sm';});
+  btn.className='btn btn-sm btn-g';
+  renderPosTable();
+}
+
+function openModal(id) { document.getElementById('m-'+id)?.classList.add('on'); }
+function closeModal(id) { document.getElementById('m-'+id)?.classList.remove('on'); }
+
+function toast(msg, err=false) {
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast'+(err?' err':'');
+  void t.offsetWidth;
+  t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),3500);
+}
+
+// Close modal on backdrop
+document.querySelectorAll('.mbg').forEach(bg=>bg.addEventListener('click',e=>{if(e.target===bg)bg.classList.remove('on');}));
+</script>
+</body>
+</html>
